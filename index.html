@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriveNow — Online Car Rental System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --white: #f7f5f0;
+    --cream: #f0ece2;
+    --red: #e03c2b;
+    --red-dark: #b02d1f;
+    --gold: #c9a84c;
+    --gray: #6b6b6b;
+    --gray-light: #d6d2c8;
+    --gray-ultra: #eeece7;
+    --card-bg: #ffffff;
+    --nav-h: 68px;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius: 12px;
+    --radius-lg: 20px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.10);
+    --shadow-lg: 0 12px 48px rgba(0,0,0,0.14);
+    --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--cream);
+    color: var(--black);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: var(--nav-h);
+    background: var(--black);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px;
+  }
+  .nav-logo {
+    font-family: var(--font-display); font-size: 22px; font-weight: 800;
+    color: var(--white); letter-spacing: -0.5px;
+  }
+  .nav-logo span { color: var(--red); }
+  .nav-links { display: flex; gap: 8px; }
+  .nav-btn {
+    background: none; border: none; cursor: pointer;
+    font-family: var(--font-body); font-size: 14px; font-weight: 500;
+    color: var(--gray-light); padding: 8px 16px; border-radius: 8px;
+    transition: var(--transition);
+  }
+  .nav-btn:hover, .nav-btn.active { color: var(--white); background: rgba(255,255,255,0.1); }
+  .nav-btn.cta { background: var(--red); color: #fff; margin-left: 8px; }
+  .nav-btn.cta:hover { background: var(--red-dark); }
+
+  /* ── PAGES ── */
+  .page { display: none; padding-top: var(--nav-h); min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--black);
+    padding: 80px 40px 60px;
+    position: relative; overflow: hidden;
+  }
+  .hero-grid {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: var(--red); color: #fff;
+    font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 20px; margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: var(--font-display); font-size: clamp(38px, 5vw, 64px);
+    font-weight: 800; color: var(--white); line-height: 1.05; letter-spacing: -1px;
+    margin-bottom: 20px;
+  }
+  .hero h1 em { color: var(--gold); font-style: normal; }
+  .hero p { color: #9a9690; font-size: 16px; line-height: 1.7; margin-bottom: 32px; font-weight: 300; }
+  .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--red); color: #fff;
+    font-family: var(--font-body); font-weight: 500; font-size: 15px;
+    border: none; padding: 14px 28px; border-radius: var(--radius);
+    cursor: pointer; transition: var(--transition);
+  }
+  .btn-primary:hover { background: var(--red-dark); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(224,60,43,0.35); }
+  .btn-outline {
+    background: transparent; color: var(--white);
+    font-family: var(--font-body); font-weight: 500; font-size: 15px;
+    border: 1.5px solid rgba(255,255,255,0.25); padding: 14px 28px; border-radius: var(--radius);
+    cursor: pointer; transition: var(--transition);
+  }
+  .btn-outline:hover { border-color: rgba(255,255,255,0.6); }
+  .hero-stats {
+    display: flex; gap: 32px; margin-top: 44px; padding-top: 32px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .stat-item { text-align: left; }
+  .stat-num { font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--white); }
+  .stat-label { font-size: 12px; color: #7a7570; margin-top: 2px; }
+
+  /* Hero Car Visual */
+  .hero-visual {
+    position: relative; display: flex; align-items: center; justify-content: center;
+  }
+  .car-showcase {
+    width: 100%; max-width: 460px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    position: relative;
+  }
+  .car-emoji { font-size: 80px; display: block; text-align: center; margin-bottom: 16px; }
+  .car-badge {
+    position: absolute; top: -14px; right: 24px;
+    background: var(--gold); color: var(--black);
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    padding: 5px 12px; border-radius: 20px;
+  }
+  .car-name { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--white); text-align: center; }
+  .car-sub { font-size: 13px; color: #6e6a65; text-align: center; margin-top: 4px; }
+  .car-specs { display: flex; justify-content: space-around; margin-top: 20px; }
+  .spec { text-align: center; }
+  .spec-val { font-size: 16px; font-weight: 600; color: var(--white); }
+  .spec-key { font-size: 11px; color: #5a5652; margin-top: 2px; }
+  .car-price { text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .price-main { font-family: var(--font-display); font-size: 32px; font-weight: 800; color: var(--gold); }
+  .price-sub { font-size: 12px; color: #5a5652; }
+
+  /* ── SEARCH BAR ── */
+  .search-section {
+    background: var(--white); padding: 32px 40px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+  .search-inner { max-width: 1100px; margin: 0 auto; }
+  .search-title { font-size: 13px; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 16px; }
+  .search-form {
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr auto;
+    gap: 12px; align-items: end;
+  }
+  .search-field label { display: block; font-size: 12px; color: var(--gray); font-weight: 500; margin-bottom: 6px; }
+  .search-field input, .search-field select {
+    width: 100%; padding: 12px 14px; border: 1.5px solid var(--gray-light);
+    border-radius: var(--radius); font-family: var(--font-body); font-size: 14px;
+    background: var(--cream); color: var(--black); outline: none; transition: var(--transition);
+  }
+  .search-field input:focus, .search-field select:focus { border-color: var(--red); background: #fff; }
+  .search-btn {
+    background: var(--red); color: #fff; border: none; padding: 12px 28px;
+    border-radius: var(--radius); font-family: var(--font-body); font-weight: 600; font-size: 15px;
+    cursor: pointer; white-space: nowrap; transition: var(--transition);
+  }
+  .search-btn:hover { background: var(--red-dark); }
+
+  /* ── SECTION ── */
+  .section { padding: 60px 40px; }
+  .section-inner { max-width: 1100px; margin: 0 auto; }
+  .section-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 36px; }
+  .section-title { font-family: var(--font-display); font-size: 28px; font-weight: 700; }
+  .section-link { font-size: 14px; color: var(--red); cursor: pointer; font-weight: 500; }
+  .section-link:hover { text-decoration: underline; }
+
+  /* ── CAR CARDS ── */
+  .cars-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+  .car-card {
+    background: var(--card-bg); border-radius: var(--radius-lg);
+    border: 1px solid var(--gray-ultra); overflow: hidden;
+    transition: var(--transition); cursor: pointer;
+  }
+  .car-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+  .car-img {
+    background: var(--gray-ultra); padding: 28px 20px 16px;
+    position: relative; text-align: center;
+  }
+  .car-img .emoji { font-size: 64px; display: block; }
+  .car-img .category-badge {
+    position: absolute; top: 12px; left: 12px;
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+    padding: 4px 10px; border-radius: 20px;
+  }
+  .badge-suv { background: #e8f4e8; color: #2d7a2d; }
+  .badge-sedan { background: #e8eef8; color: #1a4d9e; }
+  .badge-luxury { background: #fdf4e0; color: #9a6f0a; }
+  .badge-sports { background: #fdeae8; color: #c0301e; }
+  .badge-hatch { background: #f0e8f8; color: #6b2d9a; }
+  .badge-suv2 { background: #e8f4f0; color: #1a7a5a; }
+  .car-info { padding: 18px; }
+  .car-brand { font-size: 11px; color: var(--gray); font-weight: 500; text-transform: uppercase; letter-spacing: 1px; }
+  .car-model { font-family: var(--font-display); font-size: 18px; font-weight: 700; margin: 4px 0 10px; }
+  .car-features { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .feature-pill {
+    font-size: 11px; color: var(--gray); background: var(--gray-ultra);
+    padding: 3px 10px; border-radius: 20px; font-weight: 500;
+  }
+  .car-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--gray-ultra); }
+  .car-rate { }
+  .rate-price { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: var(--black); }
+  .rate-period { font-size: 12px; color: var(--gray); }
+  .rent-btn {
+    background: var(--black); color: var(--white);
+    border: none; padding: 9px 18px; border-radius: 8px;
+    font-family: var(--font-body); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: var(--transition);
+  }
+  .rent-btn:hover { background: var(--red); }
+  .star-row { display: flex; align-items: center; gap: 4px; margin-bottom: 10px; }
+  .stars { color: var(--gold); font-size: 13px; }
+  .review-count { font-size: 12px; color: var(--gray); }
+
+  /* ── FILTERS ── */
+  .filter-bar {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px;
+  }
+  .filter-chip {
+    border: 1.5px solid var(--gray-light); background: var(--card-bg);
+    padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: var(--transition); color: var(--gray);
+  }
+  .filter-chip:hover { border-color: var(--black); color: var(--black); }
+  .filter-chip.active { background: var(--black); color: var(--white); border-color: var(--black); }
+
+  /* ── HOW IT WORKS ── */
+  .how-section { background: var(--black); }
+  .how-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .how-step { text-align: center; padding: 32px 20px; }
+  .step-num {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(224,60,43,0.15); border: 1px solid rgba(224,60,43,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 20px; font-weight: 800; color: var(--red);
+    margin: 0 auto 20px;
+  }
+  .step-icon { font-size: 28px; margin-bottom: 12px; display: block; }
+  .step-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--white); margin-bottom: 8px; }
+  .step-desc { font-size: 13px; color: #6e6a65; line-height: 1.6; }
+
+  /* ── BOOKING FORM ── */
+  .booking-grid { display: grid; grid-template-columns: 1fr 380px; gap: 40px; align-items: start; }
+  .form-card {
+    background: var(--card-bg); border-radius: var(--radius-lg);
+    border: 1px solid var(--gray-ultra); padding: 32px;
+  }
+  .form-card h2 { font-family: var(--font-display); font-size: 22px; font-weight: 700; margin-bottom: 24px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 500; color: var(--gray); margin-bottom: 6px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 12px 14px; border: 1.5px solid var(--gray-light);
+    border-radius: var(--radius); font-family: var(--font-body); font-size: 14px;
+    background: var(--cream); color: var(--black); outline: none; transition: var(--transition);
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--red); background: #fff;
+  }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .addon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .addon-item {
+    border: 1.5px solid var(--gray-light); border-radius: var(--radius);
+    padding: 12px; cursor: pointer; transition: var(--transition); display: flex; align-items: flex-start; gap: 10px;
+  }
+  .addon-item:hover { border-color: var(--black); }
+  .addon-item.checked { border-color: var(--red); background: #fef5f4; }
+  .addon-icon { font-size: 20px; flex-shrink: 0; }
+  .addon-text .addon-name { font-size: 13px; font-weight: 600; }
+  .addon-text .addon-price { font-size: 12px; color: var(--gray); }
+
+  /* ORDER SUMMARY */
+  .order-card {
+    background: var(--black); border-radius: var(--radius-lg); padding: 28px;
+    position: sticky; top: calc(var(--nav-h) + 20px);
+  }
+  .order-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--white); margin-bottom: 20px; }
+  .selected-car { display: flex; gap: 14px; align-items: center; padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 18px; }
+  .sel-img { font-size: 36px; background: rgba(255,255,255,0.06); border-radius: 10px; padding: 10px 14px; }
+  .sel-model { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--white); }
+  .sel-sub { font-size: 12px; color: #6e6a65; }
+  .price-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
+  .price-label { font-size: 13px; color: #8a8680; }
+  .price-val { font-size: 14px; color: var(--white); font-weight: 500; }
+  .price-divider { border: none; border-top: 1px solid rgba(255,255,255,0.08); margin: 10px 0; }
+  .price-total { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: var(--gold); }
+  .confirm-btn {
+    width: 100%; background: var(--red); color: #fff; border: none; padding: 15px;
+    border-radius: var(--radius); font-family: var(--font-body); font-size: 15px; font-weight: 600;
+    cursor: pointer; margin-top: 20px; transition: var(--transition);
+  }
+  .confirm-btn:hover { background: var(--red-dark); }
+  .security-note { display: flex; align-items: center; gap: 6px; margin-top: 14px; justify-content: center; font-size: 12px; color: #5a5652; }
+
+  /* ── DASHBOARD ── */
+  .dash-grid { display: grid; grid-template-columns: 220px 1fr; gap: 28px; min-height: calc(100vh - var(--nav-h)); }
+  .sidebar {
+    background: var(--black); padding: 28px 16px;
+    min-height: calc(100vh - var(--nav-h));
+  }
+  .user-avatar {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--red); display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 20px; font-weight: 800; color: #fff;
+    margin: 0 auto 10px;
+  }
+  .user-name { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--white); text-align: center; }
+  .user-email { font-size: 12px; color: #5a5652; text-align: center; margin-bottom: 28px; }
+  .sidebar-nav { list-style: none; }
+  .sidebar-nav li button {
+    width: 100%; text-align: left; padding: 10px 14px;
+    background: none; border: none; cursor: pointer;
+    font-family: var(--font-body); font-size: 14px; color: #8a8680;
+    border-radius: 8px; transition: var(--transition); display: flex; align-items: center; gap: 10px;
+  }
+  .sidebar-nav li button:hover { background: rgba(255,255,255,0.06); color: var(--white); }
+  .sidebar-nav li button.active { background: var(--red); color: #fff; }
+  .dash-content { padding: 32px 32px 32px 4px; }
+  .dash-hello { font-family: var(--font-display); font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+  .dash-sub { color: var(--gray); font-size: 14px; margin-bottom: 32px; }
+  .metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+  .metric-card { background: var(--card-bg); border: 1px solid var(--gray-ultra); border-radius: var(--radius-lg); padding: 20px; }
+  .metric-icon { font-size: 24px; margin-bottom: 10px; }
+  .metric-val { font-family: var(--font-display); font-size: 26px; font-weight: 800; }
+  .metric-label { font-size: 12px; color: var(--gray); margin-top: 4px; }
+  .bookings-table-wrap { background: var(--card-bg); border: 1px solid var(--gray-ultra); border-radius: var(--radius-lg); overflow: hidden; }
+  .table-head { padding: 18px 20px; border-bottom: 1px solid var(--gray-ultra); display: flex; align-items: center; justify-content: space-between; }
+  .table-head h3 { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 12px 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--gray); background: var(--gray-ultra); }
+  td { padding: 14px 20px; border-bottom: 1px solid var(--gray-ultra); font-size: 14px; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--cream); }
+  .status-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
+  }
+  .status-active { background: #e8f4e8; color: #1a6b1a; }
+  .status-completed { background: #e8eef8; color: #1a4d9e; }
+  .status-pending { background: #fdf4e0; color: #9a6f0a; }
+  .status-cancelled { background: #fdeae8; color: #c0301e; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.7); align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white); border-radius: var(--radius-lg); padding: 36px;
+    width: 90%; max-width: 480px; position: relative;
+    animation: modalIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.92) translateY(16px); } }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px; background: var(--gray-ultra);
+    border: none; border-radius: 50%; width: 32px; height: 32px;
+    font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: var(--transition);
+  }
+  .modal-close:hover { background: var(--gray-light); }
+  .modal h2 { font-family: var(--font-display); font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+  .modal-tabs { display: flex; gap: 4px; background: var(--gray-ultra); border-radius: 10px; padding: 4px; margin-bottom: 24px; }
+  .modal-tab {
+    flex: 1; padding: 9px; border: none; border-radius: 8px; cursor: pointer;
+    font-family: var(--font-body); font-size: 14px; font-weight: 500;
+    background: transparent; color: var(--gray); transition: var(--transition);
+  }
+  .modal-tab.active { background: #fff; color: var(--black); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+  /* ── SUCCESS ── */
+  .success-box {
+    display: none; text-align: center; padding: 60px 20px;
+  }
+  .success-box.show { display: block; }
+  .success-icon { font-size: 64px; margin-bottom: 20px; }
+  .success-title { font-family: var(--font-display); font-size: 28px; font-weight: 800; margin-bottom: 10px; }
+  .success-sub { color: var(--gray); font-size: 15px; }
+
+  /* ── UTILS ── */
+  .text-red { color: var(--red); }
+  .mb-0 { margin-bottom: 0 !important; }
+  .hidden { display: none; }
+
+  @media (max-width: 900px) {
+    .hero-grid, .search-form, .booking-grid, .how-grid { grid-template-columns: 1fr; }
+    .dash-grid { grid-template-columns: 1fr; }
+    .sidebar { min-height: auto; padding: 20px; }
+    .metrics-row { grid-template-columns: 1fr 1fr; }
+    nav { padding: 0 20px; }
+    .section { padding: 40px 20px; }
+    .hero { padding: 48px 20px 40px; }
+    .hero-stats { flex-wrap: wrap; gap: 20px; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Drive<span>Now</span></div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="showPage('home')">Home</button>
+    <button class="nav-btn" onclick="showPage('fleet')">Fleet</button>
+    <button class="nav-btn" onclick="showPage('booking')">Book</button>
+    <button class="nav-btn" onclick="showPage('dashboard')">Dashboard</button>
+    <button class="nav-btn cta" onclick="openModal()">Sign In</button>
+  </div>
+</nav>
+
+<!-- ══════════ PAGE: HOME ══════════ -->
+<div id="page-home" class="page active">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-tag">🏁 Premium Car Rentals</div>
+        <h1>Drive the <em>Perfect</em> Car for Every Journey</h1>
+        <p>Choose from 500+ vehicles — sedans, SUVs, luxury cars & sports. Instant booking, transparent pricing, no hidden fees.</p>
+        <div class="hero-btns">
+          <button class="btn-primary" onclick="showPage('fleet')">Browse Fleet →</button>
+          <button class="btn-outline" onclick="showPage('booking')">Book Now</button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item"><div class="stat-num">500+</div><div class="stat-label">Vehicles</div></div>
+          <div class="stat-item"><div class="stat-num">50+</div><div class="stat-label">Locations</div></div>
+          <div class="stat-item"><div class="stat-num">98%</div><div class="stat-label">Satisfaction</div></div>
+          <div class="stat-item"><div class="stat-num">24/7</div><div class="stat-label">Support</div></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="car-showcase">
+          <div class="car-badge">✦ FEATURED</div>
+          <span class="car-emoji">🏎️</span>
+          <div class="car-name">Porsche 911 Carrera</div>
+          <div class="car-sub">Sports · Automatic · 2024</div>
+          <div class="car-specs">
+            <div class="spec"><div class="spec-val">450</div><div class="spec-key">BHP</div></div>
+            <div class="spec"><div class="spec-val">5</div><div class="spec-key">Seats</div></div>
+            <div class="spec"><div class="spec-val">3.4s</div><div class="spec-key">0-100</div></div>
+          </div>
+          <div class="car-price">
+            <div class="price-main">₹18,500</div>
+            <div class="price-sub">per day · all-inclusive</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Search -->
+  <div class="search-section">
+    <div class="search-inner">
+      <div class="search-title">🔍 Find Your Car</div>
+      <div class="search-form">
+        <div class="search-field">
+          <label>Pick-up Location</label>
+          <input type="text" placeholder="City or Airport" value="New Delhi, IGI Airport">
+        </div>
+        <div class="search-field">
+          <label>Pick-up Date</label>
+          <input type="date" id="pickup-date">
+        </div>
+        <div class="search-field">
+          <label>Return Date</label>
+          <input type="date" id="return-date">
+        </div>
+        <div class="search-field">
+          <label>Car Type</label>
+          <select>
+            <option>All Types</option>
+            <option>Sedan</option>
+            <option>SUV</option>
+            <option>Luxury</option>
+            <option>Sports</option>
+            <option>Hatchback</option>
+          </select>
+        </div>
+        <button class="search-btn" onclick="showPage('fleet')">Search</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Featured Cars -->
+  <section class="section">
+    <div class="section-inner">
+      <div class="section-header">
+        <div class="section-title">⭐ Popular Vehicles</div>
+        <span class="section-link" onclick="showPage('fleet')">View all →</span>
+      </div>
+      <div class="cars-grid" id="home-cars"></div>
+    </div>
+  </section>
+
+  <!-- How it Works -->
+  <section class="section how-section">
+    <div class="section-inner">
+      <div class="section-header">
+        <div class="section-title" style="color:var(--white)">How It Works</div>
+      </div>
+      <div class="how-grid">
+        <div class="how-step">
+          <div class="step-num">01</div>
+          <span class="step-icon">🔍</span>
+          <div class="step-title">Search & Filter</div>
+          <div class="step-desc">Browse our fleet by date, location, car type and budget. Find your perfect match.</div>
+        </div>
+        <div class="how-step">
+          <div class="step-num">02</div>
+          <span class="step-icon">📋</span>
+          <div class="step-title">Select & Customise</div>
+          <div class="step-desc">Choose add-ons like GPS, child seat, or insurance. Transparent pricing — no surprises.</div>
+        </div>
+        <div class="how-step">
+          <div class="step-num">03</div>
+          <span class="step-icon">💳</span>
+          <div class="step-title">Book & Pay</div>
+          <div class="step-desc">Secure checkout with multiple payment options. Instant confirmation via email & SMS.</div>
+        </div>
+        <div class="how-step">
+          <div class="step-num">04</div>
+          <span class="step-icon">🚗</span>
+          <div class="step-title">Pick Up & Drive</div>
+          <div class="step-desc">Show your booking QR at the counter. Keys in hand in minutes. Drive away!</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ══════════ PAGE: FLEET ══════════ -->
+<div id="page-fleet" class="page">
+  <section class="section">
+    <div class="section-inner">
+      <div class="section-title" style="margin-bottom:20px">🚗 Our Fleet</div>
+      <div class="filter-bar" id="fleet-filters">
+        <button class="filter-chip active" onclick="filterCars('All', this)">All</button>
+        <button class="filter-chip" onclick="filterCars('Sedan', this)">Sedan</button>
+        <button class="filter-chip" onclick="filterCars('SUV', this)">SUV</button>
+        <button class="filter-chip" onclick="filterCars('Luxury', this)">Luxury</button>
+        <button class="filter-chip" onclick="filterCars('Sports', this)">Sports</button>
+        <button class="filter-chip" onclick="filterCars('Hatchback', this)">Hatchback</button>
+        <button class="filter-chip" onclick="sortByPrice()">Price ↑</button>
+      </div>
+      <div class="cars-grid" id="fleet-cars"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════ PAGE: BOOKING ══════════ -->
+<div id="page-booking" class="page">
+  <section class="section">
+    <div class="section-inner">
+      <div class="booking-grid">
+        <div>
+          <div class="form-card">
+            <h2>📋 Booking Details</h2>
+            <div class="form-row">
+              <div class="form-group">
+                <label>First Name</label>
+                <input type="text" placeholder="Arjun" id="bk-fname">
+              </div>
+              <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" placeholder="Sharma" id="bk-lname">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" placeholder="arjun@email.com" id="bk-email">
+              </div>
+              <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" placeholder="+91 9876543210" id="bk-phone">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Pick-up Location</label>
+                <select id="bk-pickup">
+                  <option>New Delhi — IGI Airport</option>
+                  <option>Mumbai — Chhatrapati Shivaji Airport</option>
+                  <option>Bangalore — Kempegowda Airport</option>
+                  <option>Hyderabad — Rajiv Gandhi Airport</option>
+                  <option>Chennai — Anna Airport</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Drop-off Location</label>
+                <select id="bk-dropoff">
+                  <option>Same as Pick-up</option>
+                  <option>New Delhi — Connaught Place</option>
+                  <option>Mumbai — Bandra</option>
+                  <option>Bangalore — MG Road</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Pick-up Date & Time</label>
+                <input type="datetime-local" id="bk-start" onchange="calcTotal()">
+              </div>
+              <div class="form-group">
+                <label>Return Date & Time</label>
+                <input type="datetime-local" id="bk-end" onchange="calcTotal()">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Select Vehicle</label>
+              <select id="bk-car" onchange="updateBookingSummary()">
+                <option value="0">— Choose a vehicle —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Add-ons & Extras</label>
+              <div class="addon-grid">
+                <div class="addon-item" onclick="toggleAddon(this, 500)">
+                  <div class="addon-icon">🛡️</div>
+                  <div class="addon-text"><div class="addon-name">Full Insurance</div><div class="addon-price">+₹500/day</div></div>
+                </div>
+                <div class="addon-item" onclick="toggleAddon(this, 200)">
+                  <div class="addon-icon">🗺️</div>
+                  <div class="addon-text"><div class="addon-name">GPS Navigator</div><div class="addon-price">+₹200/day</div></div>
+                </div>
+                <div class="addon-item" onclick="toggleAddon(this, 300)">
+                  <div class="addon-icon">👶</div>
+                  <div class="addon-text"><div class="addon-name">Child Seat</div><div class="addon-price">+₹300/day</div></div>
+                </div>
+                <div class="addon-item" onclick="toggleAddon(this, 150)">
+                  <div class="addon-icon">⛽</div>
+                  <div class="addon-text"><div class="addon-name">Pre-paid Fuel</div><div class="addon-price">+₹150/day</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Special Requests</label>
+              <textarea placeholder="Any specific requests or notes for your rental…"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div>
+          <div class="order-card">
+            <div class="order-title">Order Summary</div>
+            <div class="selected-car" id="summary-car">
+              <div class="sel-img">🚗</div>
+              <div>
+                <div class="sel-model" id="sum-model">No vehicle selected</div>
+                <div class="sel-sub" id="sum-type">Please select a car</div>
+              </div>
+            </div>
+            <div class="price-row"><span class="price-label">Base rate</span><span class="price-val" id="sum-base">₹0/day</span></div>
+            <div class="price-row"><span class="price-label">Duration</span><span class="price-val" id="sum-days">0 days</span></div>
+            <div class="price-row"><span class="price-label">Add-ons</span><span class="price-val" id="sum-addons">₹0</span></div>
+            <div class="price-row"><span class="price-label">Taxes (18% GST)</span><span class="price-val" id="sum-tax">₹0</span></div>
+            <hr class="price-divider">
+            <div class="price-row"><span class="price-label" style="font-weight:600;color:#fff">Total</span><span class="price-total" id="sum-total">₹0</span></div>
+            <button class="confirm-btn" onclick="confirmBooking()">🔒 Confirm Booking</button>
+            <div class="security-note">🔐 Secured & encrypted checkout</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Success -->
+      <div class="success-box" id="booking-success">
+        <div class="success-icon">🎉</div>
+        <div class="success-title">Booking Confirmed!</div>
+        <p class="success-sub">Your booking ID is <strong>#DRV-<span id="booking-id"></span></strong><br>A confirmation has been sent to your email.</p>
+        <br>
+        <button class="btn-primary" onclick="showPage('dashboard'); showSuccess.style.display='none'" style="margin-top:16px">View in Dashboard →</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════ PAGE: DASHBOARD ══════════ -->
+<div id="page-dashboard" class="page">
+  <div class="dash-grid">
+    <div class="sidebar">
+      <div class="user-avatar">AS</div>
+      <div class="user-name">Arjun Sharma</div>
+      <div class="user-email">arjun@email.com</div>
+      <ul class="sidebar-nav">
+        <li><button class="active" onclick="dashTab(this)">📊 Overview</button></li>
+        <li><button onclick="dashTab(this)">📋 My Bookings</button></li>
+        <li><button onclick="dashTab(this)">🚗 Saved Cars</button></li>
+        <li><button onclick="dashTab(this)">💳 Payments</button></li>
+        <li><button onclick="dashTab(this)">⚙️ Settings</button></li>
+      </ul>
+    </div>
+    <div class="dash-content">
+      <div class="dash-hello">Welcome back, Arjun! 👋</div>
+      <div class="dash-sub">Here's an overview of your rental activity</div>
+      <div class="metrics-row">
+        <div class="metric-card"><div class="metric-icon">📋</div><div class="metric-val">7</div><div class="metric-label">Total Bookings</div></div>
+        <div class="metric-card"><div class="metric-icon">🚗</div><div class="metric-val">1</div><div class="metric-label">Active Rentals</div></div>
+        <div class="metric-card"><div class="metric-icon">⭐</div><div class="metric-val">4.9</div><div class="metric-label">Avg. Rating</div></div>
+        <div class="metric-card"><div class="metric-icon">💰</div><div class="metric-val">₹92K</div><div class="metric-label">Total Spent</div></div>
+      </div>
+      <div class="bookings-table-wrap">
+        <div class="table-head">
+          <h3>Recent Bookings</h3>
+          <button class="rent-btn" onclick="showPage('booking')">+ New Booking</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Vehicle</th>
+              <th>Pick-up</th>
+              <th>Return</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="bookings-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <h2>Welcome Back 👋</h2>
+    <p style="color:var(--gray);font-size:14px;margin-bottom:20px">Sign in to manage your bookings</p>
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchTab(this,'login')">Sign In</button>
+      <button class="modal-tab" onclick="switchTab(this,'register')">Register</button>
+    </div>
+    <div id="login-form">
+      <div class="form-group"><label>Email</label><input type="email" id="login-email" placeholder="you@email.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="login-password" placeholder="••••••••"></div>
+      <button class="confirm-btn" onclick="loginUser()">Sign In</button>
+    </div>
+    <div id="register-form" style="display:none">
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" id="reg-fname" placeholder="Arjun"></div>
+        <div class="form-group"><label>Last Name</label><input type="text" id="reg-lname" placeholder="Sharma"></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" id="reg-email" placeholder="you@email.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="reg-password" placeholder="Create a password"></div>
+      <button class="confirm-btn" onclick="registerUser()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+
+const API_BASE = "http://localhost:3000/api";
+const cars = [
+  { id:1, brand:'Toyota', model:'Fortuner', type:'SUV', emoji:'🚙', rate:4200, seats:7, fuel:'Diesel', trans:'Automatic', stars:4.8, reviews:342, badge:'badge-suv' },
+  { id:2, brand:'Honda', model:'City', type:'Sedan', emoji:'🚗', rate:1800, seats:5, fuel:'Petrol', trans:'Automatic', stars:4.7, reviews:218, badge:'badge-sedan' },
+  { id:3, brand:'Mercedes', model:'E-Class', type:'Luxury', emoji:'🏎️', rate:9500, seats:5, fuel:'Petrol', trans:'Automatic', stars:4.9, reviews:104, badge:'badge-luxury' },
+  { id:4, brand:'Porsche', model:'911 Carrera', type:'Sports', emoji:'🏎️', rate:18500, seats:2, fuel:'Petrol', trans:'Automatic', stars:5.0, reviews:57, badge:'badge-sports' },
+  { id:5, brand:'Hyundai', model:'i20', type:'Hatchback', emoji:'🚘', rate:950, seats:5, fuel:'Petrol', trans:'Manual', stars:4.5, reviews:389, badge:'badge-hatch' },
+  { id:6, brand:'Mahindra', model:'XUV700', type:'SUV', emoji:'🚙', rate:5500, seats:7, fuel:'Diesel', trans:'Automatic', stars:4.8, reviews:176, badge:'badge-suv2' },
+  { id:7, brand:'BMW', model:'5 Series', type:'Luxury', emoji:'🏎️', rate:8200, seats:5, fuel:'Petrol', trans:'Automatic', stars:4.9, reviews:93, badge:'badge-luxury' },
+  { id:8, brand:'Maruti', model:'Swift', type:'Hatchback', emoji:'🚘', rate:750, seats:5, fuel:'Petrol', trans:'Manual', stars:4.4, reviews:521, badge:'badge-hatch' },
+];
+
+const bookings = [
+  { id:'DRV-8821', car:'Toyota Fortuner', pickup:'12 Jun 2025', ret:'15 Jun 2025', amt:'₹14,200', status:'completed' },
+  { id:'DRV-9041', car:'Mercedes E-Class', pickup:'22 Jul 2025', ret:'24 Jul 2025', amt:'₹21,000', status:'completed' },
+  { id:'DRV-9382', car:'Honda City', pickup:'10 Aug 2025', ret:'12 Aug 2025', amt:'₹4,500', status:'completed' },
+  { id:'DRV-9710', car:'BMW 5 Series', pickup:'05 Sep 2025', ret:'07 Sep 2025', amt:'₹18,400', status:'active' },
+  { id:'DRV-0012', car:'Hyundai i20', pickup:'20 Sep 2025', ret:'21 Sep 2025', amt:'₹1,050', status:'pending' },
+];
+
+// ── RENDER ──
+
+function starHTML(n) {
+  return '★'.repeat(Math.floor(n)) + (n % 1 >= 0.5 ? '½' : '');
+}
+
+function carCardHTML(car) {
+  return `
+    <div class="car-card" onclick="selectCar(${car.id})">
+      <div class="car-img">
+        <span class="emoji">${car.emoji}</span>
+        <span class="category-badge ${car.badge}">${car.type}</span>
+      </div>
+      <div class="car-info">
+        <div class="car-brand">${car.brand}</div>
+        <div class="car-model">${car.model}</div>
+        <div class="star-row"><span class="stars">${starHTML(car.stars)}</span><span class="review-count">${car.stars} (${car.reviews})</span></div>
+        <div class="car-features">
+          <span class="feature-pill">${car.seats} Seats</span>
+          <span class="feature-pill">${car.fuel}</span>
+          <span class="feature-pill">${car.trans}</span>
+        </div>
+        <div class="car-footer">
+          <div class="car-rate">
+            <span class="rate-price">₹${car.rate.toLocaleString()}</span>
+            <span class="rate-period">/day</span>
+          </div>
+          <button class="rent-btn" onclick="event.stopPropagation();selectCar(${car.id})">Rent Now</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderHomeCars() {
+  document.getElementById('home-cars').innerHTML = cars.slice(0,4).map(carCardHTML).join('');
+}
+
+function renderFleetCars(list) {
+  document.getElementById('fleet-cars').innerHTML = list.map(carCardHTML).join('');
+}
+
+function renderBookings() {
+  const tbody = document.getElementById('bookings-tbody');
+  tbody.innerHTML = bookings.map(b => `
+    <tr>
+      <td><strong>${b.id}</strong></td>
+      <td>${b.car}</td>
+      <td>${b.pickup}</td>
+      <td>${b.ret}</td>
+      <td>${b.amt}</td>
+      <td><span class="status-pill status-${b.status}">${b.status.charAt(0).toUpperCase()+b.status.slice(1)}</span></td>
+    </tr>`).join('');
+}
+
+function populateCarSelect() {
+  const sel = document.getElementById('bk-car');
+  cars.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = `${c.brand} ${c.model} — ₹${c.rate.toLocaleString()}/day`;
+    sel.appendChild(opt);
+  });
+}
+
+// ── NAVIGATION ──
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn:not(.cta)').forEach(b => b.classList.remove('active'));
+  const navMap = { home:0, fleet:1, booking:2, dashboard:3 };
+  const idx = navMap[id];
+  if (idx !== undefined) document.querySelectorAll('.nav-btn:not(.cta)')[idx].classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── FLEET FILTER ──
+let sortAsc = true;
+function filterCars(type, el) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  const filtered = type === 'All' ? cars : cars.filter(c => c.type === type);
+  renderFleetCars(filtered);
+}
+function sortByPrice() {
+  const sorted = [...cars].sort((a,b) => sortAsc ? a.rate-b.rate : b.rate-a.rate);
+  sortAsc = !sortAsc;
+  renderFleetCars(sorted);
+}
+
+// ── SELECT CAR ──
+function selectCar(id) {
+  const car = cars.find(c => c.id === id);
+  if (!car) return;
+  showPage('booking');
+  document.getElementById('bk-car').value = id;
+  updateBookingSummary();
+}
+
+// ── BOOKING LOGIC ──
+let addonTotal = 0;
+let addonDailyRate = 0;
+
+function toggleAddon(el, rate) {
+  el.classList.toggle('checked');
+  addonDailyRate += el.classList.contains('checked') ? rate : -rate;
+  calcTotal();
+}
+
+function updateBookingSummary() {
+  const carId = parseInt(document.getElementById('bk-car').value);
+  const car = cars.find(c => c.id === carId);
+  if (car) {
+    document.getElementById('sum-model').textContent = car.brand + ' ' + car.model;
+    document.getElementById('sum-type').textContent = car.type + ' · ' + car.trans;
+    document.getElementById('sum-base').textContent = '₹' + car.rate.toLocaleString() + '/day';
+    document.querySelector('#summary-car .sel-img').textContent = car.emoji;
+  } else {
+    document.getElementById('sum-model').textContent = 'No vehicle selected';
+    document.getElementById('sum-type').textContent = 'Please select a car';
+  }
+  calcTotal();
+}
+
+function calcTotal() {
+  const carId = parseInt(document.getElementById('bk-car').value);
+  const car = cars.find(c => c.id === carId);
+  const start = new Date(document.getElementById('bk-start').value);
+  const end = new Date(document.getElementById('bk-end').value);
+  if (!car || !start || !end || isNaN(start) || isNaN(end) || end <= start) return;
+
+  const days = Math.max(1, Math.ceil((end - start) / 86400000));
+  const base = car.rate * days;
+  const addons = addonDailyRate * days;
+  const subtotal = base + addons;
+  const tax = Math.round(subtotal * 0.18);
+  const total = subtotal + tax;
+
+  document.getElementById('sum-days').textContent = days + ' day' + (days>1?'s':'');
+  document.getElementById('sum-addons').textContent = '₹' + addons.toLocaleString();
+  document.getElementById('sum-tax').textContent = '₹' + tax.toLocaleString();
+  document.getElementById('sum-total').textContent = '₹' + total.toLocaleString();
+}
+
+// ── MODAL ──
+function openModal() { document.getElementById('auth-modal').classList.add('open'); }
+function closeModal() { document.getElementById('auth-modal').classList.remove('open'); }
+function switchTab(el, tab) {
+  document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('login-form').style.display = tab === 'login' ? '' : 'none';
+  document.getElementById('register-form').style.display = tab === 'register' ? '' : 'none';
+}
+
+// ── DASHBOARD ──
+let currentUser = JSON.parse(localStorage.getItem("currentUser")) || null;
+
+function updateDashboardUser() {
+  const nameEl = document.querySelector('.user-name');
+  const emailEl = document.querySelector('.user-email');
+  const avatarEl = document.querySelector('.user-avatar');
+  const helloEl = document.querySelector('.dash-hello');
+
+  if (!currentUser) {
+    if (nameEl) nameEl.textContent = 'Guest User';
+    if (emailEl) emailEl.textContent = 'Please sign in';
+    if (avatarEl) avatarEl.textContent = 'G';
+    if (helloEl) helloEl.textContent = 'Welcome!';
+    return;
+  }
+
+  if (nameEl) nameEl.textContent = currentUser.first_name + ' ' + currentUser.last_name;
+  if (emailEl) emailEl.textContent = currentUser.email;
+  if (avatarEl) avatarEl.textContent = currentUser.first_name.charAt(0).toUpperCase() + currentUser.last_name.charAt(0).toUpperCase();
+  if (helloEl) helloEl.textContent = 'Welcome back, ' + currentUser.first_name + '!';
+}
+
+async function loginUser() {
+  const email = document.getElementById('login-email').value;
+  const password = document.getElementById('login-password').value;
+
+  const response = await fetch(`${API_BASE}/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+    alert(result.message || 'Login failed');
+    return;
+  }
+
+  currentUser = result.user;
+  localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+  updateDashboardUser();
+  await loadBookingsFromDatabase();
+
+  closeModal();
+  showPage('dashboard');
+}
+
+async function registerUser() {
+  const first_name = document.getElementById('reg-fname').value;
+  const last_name = document.getElementById('reg-lname').value;
+  const email = document.getElementById('reg-email').value;
+  const password = document.getElementById('reg-password').value;
+
+  const response = await fetch(`${API_BASE}/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      first_name,
+      last_name,
+      email,
+      phone: '',
+      password
+    })
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+    alert(result.message || 'Registration failed');
+    return;
+  }
+
+  alert('Account created. Now sign in.');
+  switchTab(document.querySelector('.modal-tab'), 'login');
+}
+
+function dashTab(btn) {
+  document.querySelectorAll('.sidebar-nav button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── SET DEFAULT DATES ──
+function setDefaultDates() {
+  const now = new Date();
+  const tom = new Date(now); tom.setDate(tom.getDate() + 1);
+  const ret = new Date(now); ret.setDate(ret.getDate() + 3);
+  const fmt = d => d.toISOString().slice(0,16);
+  document.getElementById('bk-start').value = fmt(tom);
+  document.getElementById('bk-end').value = fmt(ret);
+  const pickupHome = document.getElementById('pickup-date');
+  const returnHome = document.getElementById('return-date');
+  if (pickupHome) pickupHome.value = tom.toISOString().slice(0,10);
+  if (returnHome) returnHome.value = ret.toISOString().slice(0,10);
+}
+async function loadCarsFromDatabase() {
+  const response = await fetch(`${API_BASE}/cars`);
+  const result = await response.json();
+
+  cars.length = 0;
+  cars.push(...result.cars.map(car => ({
+    ...car,
+    rate: Number(car.rate),
+    stars: Number(car.stars),
+    badge: "badge-" + String(car.type).toLowerCase()
+  })));
+
+  renderHomeCars();
+  renderFleetCars(cars);
+  populateCarSelect();
+}
+
+async function loadBookingsFromDatabase() {
+  const userId = currentUser?.user_id || 1;
+  const response = await fetch(`${API_BASE}/bookings?user_id=${userId}`);
+  const result = await response.json();
+
+  bookings.length = 0;
+  bookings.push(...result.bookings.map(b => ({
+    id: b.booking_code,
+    car: b.car,
+    pickup: new Date(b.pickup_datetime).toLocaleDateString(),
+    ret: new Date(b.return_datetime).toLocaleDateString(),
+    amt: "₹" + Number(b.total_amount).toLocaleString(),
+    status: b.status
+  })));
+
+  renderBookings();
+}
+async function confirmBooking() {
+  const fname = document.getElementById('bk-fname').value;
+  const car = document.getElementById('bk-car').value;
+
+  if (!fname || car == '0') {
+    alert('Please fill in your name and select a vehicle.');
+    return;
+  }
+
+  const totalText = document.getElementById('sum-total').textContent;
+  const totalAmount = Number(totalText.replace(/[₹,]/g, '')) || 0;
+
+  if (!currentUser) {
+    alert('Please sign in before booking.');
+    return;
+  }
+
+  const response = await fetch(`${API_BASE}/bookings`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      user_id: currentUser.user_id,
+      car_id: car,
+      pickup_location: document.getElementById('bk-pickup').value,
+      dropoff_location: document.getElementById('bk-dropoff').value,
+      pickup_datetime: document.getElementById('bk-start').value.replace('T', ' '),
+      return_datetime: document.getElementById('bk-end').value.replace('T', ' '),
+      total_amount: totalAmount
+    })
+  });
+
+  const result = await response.json();
+
+  if (!result.success) {
+    alert(result.message || 'Booking failed');
+    return;
+  }
+
+  await loadBookingsFromDatabase();
+
+  document.querySelector('.booking-grid').style.display = 'none';
+  const success = document.getElementById('booking-success');
+  success.classList.add('show');
+  document.getElementById('booking-id').textContent = result.booking_code.replace('DRV-', '');
+}
+
+// ── INIT ──
+updateDashboardUser();
+loadCarsFromDatabase();
+loadBookingsFromDatabase();
+setDefaultDates();
+
+document.getElementById('auth-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
